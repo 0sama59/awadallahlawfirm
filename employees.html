@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <title>Employees File Dashboard</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body { 
+            background: #0d1117; 
+            color: white; 
+            font-family: 'Inter', sans-serif; 
+        }
+        .gold { 
+            color: #d1b068; 
+        }
+        .dashboard-card {
+            background-color: #1e293b; /* Slightly lighter dark background for contrast */
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            border: 1px solid #334155;
+            border-radius: 0.75rem; /* rounded-xl */
+        }
+        textarea {
+            resize: none;
+            font-family: monospace;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen p-4 sm:p-10">
+
+    <h1 class="text-3xl font-bold gold mb-8">⚖️ Employee File Dashboard</h1>
+
+    <!-- System Message Box -->
+    <div id="messageBox" class="p-3 mb-6 hidden rounded-lg shadow-md transition-all duration-300"></div>
+    
+    <!-- Custom Confirmation Modal -->
+    <div id="confirmModal" class="fixed inset-0 bg-black bg-opacity-75 hidden z-50 flex items-center justify-center">
+        <div class="bg-gray-800 p-8 rounded-xl shadow-2xl max-w-sm w-full">
+            <h3 class="text-xl font-bold mb-4 text-red-400">Confirm Deletion</h3>
+            <p id="confirmMessage" class="text-gray-300 mb-6"></p>
+            <div class="flex justify-end space-x-4">
+                <button id="cancelConfirm" class="px-4 py-2 bg-gray-600 rounded-lg hover:bg-gray-700 transition">Cancel</button>
+                <button id="executeConfirm" class="px-4 py-2 bg-red-600 rounded-lg hover:bg-red-700 transition">Delete</button>
+            </div>
+        </div>
+    </div>
+    <!-- End Custom Confirmation Modal -->
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 max-w-7xl mx-auto">
+        <!-- File Operations Column -->
+        <div class="lg:col-span-1 space-y-6">
+            <!-- Auth Status -->
+            <div class="dashboard-card p-4">
+                <h2 class="text-lg font-semibold mb-2">Auth Status</h2>
+                <p id="authStatus" class="text-sm text-gray-400">Initializing...</p>
+                <p id="userIdDisplay" class="text-xs text-gray-500 mt-2 break-all"></p>
+            </div>
+
+            <!-- Upload -->
+            <div class="dashboard-card p-6">
+                <h2 class="text-xl font-semibold mb-3">Upload New Text File</h2>
+                <input type="file" id="fileInput" accept=".txt, .md, .json, .js, .css, .html"
+                    class="p-3 bg-gray-900 border border-gray-700 rounded mb-4 w-full text-sm">
+                <button onclick="uploadFile()"
+                    class="w-full p-3 bg-green-600 rounded-lg font-medium hover:bg-green-700 transition">
+                    Upload File
+                </button>
+            </div>
+
+            <!-- File List -->
+            <div class="dashboard-card p-6">
+                <h2 class="text-xl font-semibold mb-3">Your Files (Real-time)</h2>
+                <div id="loadingIndicator" class="text-center text-gray-400 py-4 hidden">
+                    <div class="animate-spin inline-block w-6 h-6 border-4 border-t-transparent border-gold rounded-full"></div>
+                    <p class="mt-2">Loading files...</p>
+                </div>
+                <ul id="fileList" class="space-y-2 text-sm max-h-96 overflow-y-auto">
+                    <li class="text-gray-500 p-2">No files uploaded yet.</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Editor Column -->
+        <div class="lg:col-span-2">
+            <div class="dashboard-card p-6">
+                <h2 class="text-xl font-semibold mb-3">File Editor</h2>
+                <p id="currentFile" class="text-gray-400 mb-2 truncate">No file selected for editing.</p>
+                <textarea id="editor" disabled
+                    class="w-full h-80 p-4 bg-gray-900 border border-gray-700 rounded-lg text-sm focus:border-blue-500 focus:ring-blue-500"></textarea>
+                <button onclick="saveFile()" disabled id="saveButton"
+                    class="mt-4 w-full p-3 bg-blue-600 rounded-lg font-medium hover:bg-blue-700 transition disabled:bg-gray-600 disabled:cursor-not-allowed">
+                    Save Changes
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK Imports -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, onSnapshot, collection, query, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Global state
+        let db;
+        let auth;
+        let userId = null;
+        let selectedFileId = null;
+        let isAuthReady = false;
+
+        // UI elements
+        const fileListElement = document.getElementById('fileList');
+        const editorElement = document.getElementById('editor');
+        const currentFileElement = document.getElementById('currentFile');
+        const saveButton = document.getElementById('saveButton');
+        const messageBox = document.getElementById('messageBox');
+        const authStatusElement = document.getElementById('authStatus');
+        const userIdDisplayElement = document.getElementById('userIdDisplay');
+        const loadingIndicator = document.getElementById('loadingIndicator');
+        const confirmModal = document.getElementById('confirmModal');
+        const confirmMessage = document.getElementById('confirmMessage');
+        const cancelConfirm = document.getElementById('cancelConfirm');
+        const executeConfirm = document.getElementById('executeConfirm');
+
+        // --- Firebase Configuration ---
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : {};
+        const initialAuthToken = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+
+        // Path utility function for private user data
+        const getEmployeeFilesCollection = (db, appId, userId) => {
+            if (!userId) {
+                console.error("Attempted to access Firestore without a valid userId.");
+                return null;
+            }
+            // Private path: /artifacts/{appId}/users/{userId}/employee_files
+            return collection(db, `artifacts/${appId}/users/${userId}/employee_files`);
+        };
+
+        // --- UI Feedback Management ---
+        const showMessage = (text, type = 'info') => {
+            messageBox.textContent = text;
+            messageBox.className = 'p-3 mb-6 rounded-lg shadow-md transition-all duration-300';
+            messageBox.classList.remove('hidden');
+
+            switch (type) {
+                case 'success':
+                    messageBox.classList.add('bg-green-800', 'text-green-200');
+                    break;
+                case 'error':
+                    messageBox.classList.add('bg-red-800', 'text-red-200');
+                    break;
+                case 'info':
+                default:
+                    messageBox.classList.add('bg-blue-800', 'text-blue-200');
+                    break;
+            }
+            // Auto-hide after 5 seconds
+            setTimeout(() => {
+                messageBox.classList.add('hidden');
+            }, 5000);
+        };
+        
+        // --- Custom Confirmation Modal Logic ---
+        /**
+         * Shows a custom confirmation dialog.
+         * @param {string} message The message to display.
+         * @returns {Promise<boolean>} Resolves with true if confirmed, false otherwise.
+         */
+        function showConfirm(message) {
+            return new Promise(resolve => {
+                confirmMessage.textContent = message;
+                confirmModal.classList.remove('hidden');
+
+                const cleanUp = () => {
+                    executeConfirm.onclick = null;
+                    cancelConfirm.onclick = null;
+                    confirmModal.classList.add('hidden');
+                };
+
+                executeConfirm.onclick = () => {
+                    cleanUp();
+                    resolve(true);
+                };
+
+                cancelConfirm.onclick = () => {
+                    cleanUp();
+                    resolve(false);
+                };
+            });
+        }
+
+        // --- Core Application Functions ---
+
+        // 1. Initialization and Authentication
+        async function initializeFirebase() {
+            try {
+                // setLogLevel('debug'); // Enable for debugging
+                const app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+
+                authStatusElement.textContent = "Authenticating...";
+
+                // Sign in using the custom token or anonymously
+                if (initialAuthToken) {
+                    await signInWithCustomToken(auth, initialAuthToken);
+                } else {
+                    // Fallback to anonymous sign-in if no custom token is available
+                    await signInAnonymously(auth);
+                }
+
+                // Wait for auth state change to get the userId
+                onAuthStateChanged(auth, (user) => {
+                    if (user) {
+                        userId = user.uid;
+                        authStatusElement.textContent = "Authenticated";
+                        authStatusElement.classList.add('text-green-400');
+                        userIdDisplayElement.textContent = `User ID: ${userId}`;
+                        isAuthReady = true;
+                        
+                        // Start listening for file changes once auth is ready
+                        refreshFiles(); 
+                    } else {
+                        userId = null;
+                        authStatusElement.textContent = "Authentication Failed";
+                        authStatusElement.classList.add('text-red-400');
+                        isAuthReady = false;
+                        showMessage("Authentication failed or user logged out.", 'error');
+                    }
+                });
+
+            } catch (error) {
+                console.error("Firebase Initialization Error:", error);
+                showMessage(`Error during setup: ${error.message}`, 'error');
+                authStatusElement.textContent = "Setup Error";
+                authStatusElement.classList.add('text-red-400');
+            }
+        }
+
+        // 2. Real-time File Listing
+        function refreshFiles() {
+            if (!isAuthReady || !userId) return;
+
+            const filesCol = getEmployeeFilesCollection(db, appId, userId);
+            if (!filesCol) return;
+            
+            loadingIndicator.classList.remove('hidden');
+
+            // Use onSnapshot for real-time updates
+            onSnapshot(query(filesCol), (snapshot) => {
+                fileListElement.innerHTML = ''; // Clear existing list
+                loadingIndicator.classList.add('hidden');
+
+                if (snapshot.empty) {
+                    fileListElement.innerHTML = '<li class="text-gray-500 p-2">No files uploaded yet.</li>';
+                    return;
+                }
+
+                snapshot.docs.forEach(docSnapshot => {
+                    const data = docSnapshot.data();
+                    const docId = docSnapshot.id;
+                    // Use optional chaining for safe access to timestamp if serverTimestamp hasn't resolved yet
+                    const timestamp = data.updatedAt ? data.updatedAt.toDate().toLocaleString() : 'N/A';
+                    
+                    const li = document.createElement("li");
+                    li.className = 'w-full flex items-center justify-between bg-gray-700 rounded-lg';
+                    li.innerHTML = `
+                        <button class='flex-grow p-3 hover:bg-gray-600 transition text-left text-white break-words rounded-l-lg'
+                            onclick='window.openFile("${docId}", "${data.name.replace(/'/g, "\\'")}")'>
+                            <span class="font-medium text-gold">${data.name}</span>
+                            <span class="block text-xs text-gray-400">Last updated: ${timestamp}</span>
+                        </button>
+                        <button class='p-3 bg-red-800 hover:bg-red-700 transition rounded-r-lg'
+                            onclick='window.deleteFile("${docId}", "${data.name.replace(/'/g, "\\'")}")'>
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M9 2a1 1 0 00-.894.553L7.382 4H4a1 1 0 000 2v10a2 2 0 002 2h8a2 2 0 002-2V6a1 1 0 100-2h-3.382l-.724-1.447A1 1 0 0011 2H9zM7 8a1 1 0 012 0v6a1 1 0 11-2 0V8zm5-1a1 1 0 00-1 1v6a1 1 0 102 0V8a1 1 0 00-1-1z" clip-rule="evenodd" />
+                            </svg>
+                        </button>
+                    `;
+                    fileListElement.appendChild(li);
+                });
+            }, (error) => {
+                console.error("Error fetching files: ", error);
+                showMessage(`Failed to load files: ${error.message}`, 'error');
+                loadingIndicator.classList.add('hidden');
+            });
+        }
+
+        // 3. File Upload
+        window.uploadFile = function() {
+            if (!isAuthReady || !userId) {
+                showMessage("Please wait for authentication to complete.", 'info');
+                return;
+            }
+
+            const fileInput = document.getElementById("fileInput");
+            const file = fileInput.files[0];
+            if (!file) {
+                showMessage("Please select a file to upload.", 'error');
+                return;
+            }
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                const content = e.target.result;
+                
+                try {
+                    const filesCol = getEmployeeFilesCollection(db, appId, userId);
+                    if (!filesCol) return;
+
+                    // Check if content exceeds 1MB (Firestore document limit)
+                    if (content.length > 1024 * 1024) {
+                        showMessage(`File size exceeds 1MB limit for document storage. Please upload a smaller file.`, 'error');
+                        return;
+                    }
+
+                    await addDoc(filesCol, {
+                        name: file.name,
+                        content: content,
+                        mimeType: file.type || 'text/plain',
+                        size: file.size,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    showMessage(`File '${file.name}' uploaded successfully!`, 'success');
+                    fileInput.value = ''; // Clear file input
+                } catch (error) {
+                    console.error("Error uploading file:", error);
+                    showMessage(`Failed to upload file: ${error.message}`, 'error');
+                }
+            };
+            
+            // Read the file as text. Important: This assumes the files are text-based.
+            reader.readAsText(file);
+        }
+
+        // 4. Open File for Editing
+        window.openFile = function(docId, name) {
+            selectedFileId = docId;
+            currentFileElement.textContent = `Editing: ${name}`;
+            editorElement.value = "Loading...";
+            editorElement.disabled = true;
+            saveButton.disabled = true;
+
+            const filesCol = getEmployeeFilesCollection(db, appId, userId);
+            if (!filesCol) return;
+
+            const fileRef = doc(filesCol, docId);
+
+            // Use an onSnapshot listener for the opened file
+            // This ensures that if another user (or this user elsewhere) modifies the file, the editor updates instantly
+            onSnapshot(fileRef, (docSnapshot) => {
+                if (docSnapshot.exists()) {
+                    const data = docSnapshot.data();
+                    // Only update the editor content if it's the currently selected file
+                    if (selectedFileId === docId) {
+                        editorElement.value = data.content || '';
+                        editorElement.disabled = false;
+                        saveButton.disabled = false;
+                        showMessage(`File '${data.name}' loaded.`, 'info');
+                    }
+                } else {
+                    // File was deleted while open
+                    showMessage("File not found or deleted. Please select another file.", 'error');
+                    editorElement.value = "";
+                    editorElement.disabled = true;
+                    saveButton.disabled = true;
+                    selectedFileId = null;
+                }
+            }, (error) => {
+                console.error("Error opening file: ", error);
+                showMessage(`Failed to open file: ${error.message}`, 'error');
+            });
+        }
+
+        // 5. Save Changes
+        window.saveFile = async function() {
+            if (!selectedFileId) {
+                showMessage("No file selected for saving.", 'error');
+                return;
+            }
+            
+            try {
+                const filesCol = getEmployeeFilesCollection(db, appId, userId);
+                if (!filesCol) return;
+
+                const fileRef = doc(filesCol, selectedFileId);
+                const newContent = editorElement.value;
+
+                await updateDoc(fileRef, {
+                    content: newContent,
+                    updatedAt: serverTimestamp()
+                });
+                showMessage("File saved successfully!", 'success');
+            } catch (error) {
+                console.error("Error saving file:", error);
+                showMessage(`Failed to save file: ${error.message}`, 'error');
+            }
+        }
+        
+        // 6. Delete File
+        window.deleteFile = async function(docId, name) {
+            if (!isAuthReady || !userId) {
+                showMessage("Please wait for authentication to complete.", 'info');
+                return;
+            }
+            
+            const confirmed = await showConfirm(`Are you sure you want to permanently delete the file: "${name}"?`);
+
+            if (confirmed) {
+                try {
+                    const filesCol = getEmployeeFilesCollection(db, appId, userId);
+                    if (!filesCol) return;
+
+                    const fileRef = doc(filesCol, docId);
+                    await deleteDoc(fileRef);
+
+                    // Clear editor if the deleted file was the one being edited
+                    if (selectedFileId === docId) {
+                        selectedFileId = null;
+                        currentFileElement.textContent = 'No file selected for editing.';
+                        editorElement.value = '';
+                        editorElement.disabled = true;
+                        saveButton.disabled = true;
+                    }
+
+                    showMessage(`File '${name}' deleted successfully.`, 'success');
+                } catch (error) {
+                    console.error("Error deleting file:", error);
+                    showMessage(`Failed to delete file: ${error.message}`, 'error');
+                }
+            }
+        }
+        
+        // Start the application
+        initializeFirebase();
+
+    </script>
+
+</body>
+</html>

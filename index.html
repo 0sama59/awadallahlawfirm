@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title id="page-title">شركة عوض الله للمحاماة - فريق العمل</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>⚖️</text></svg>">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Noto+Sans+Arabic:wght@100..900&display=swap');
+body {
+    font-family: 'Noto Sans Arabic', 'Inter', sans-serif;
+    background-color: #121212;
+    color: white;
+    scroll-behavior: smooth;
+    transition: all 0.3s ease; /* For smooth transition when changing alignment */
+}
+.header-bg { background-color: #0b1c2e; }
+.text-justice { color: #d1b068; }
+.dark-input {
+    background-color: #1e1e1e;
+    border-color: #374151;
+    color: white;
+}
+/* RTL specific input alignment */
+body[dir="rtl"] .dark-input { text-align: right; }
+body[dir="ltr"] .dark-input { text-align: left; }
+
+.dark-input::placeholder { color: #9ca3af; }
+.testimonial-quote { quotes: "“" "”" "‘" "’"; }
+.testimonial-quote::before { content: open-quote; font-size: 3rem; line-height: 0.1em; vertical-align: -0.4em; color: #d1b068; font-weight: 900; display: block; margin-bottom: 0.5rem; }
+
+/* Modal Overlay Styles */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.9);
+    z-index: 2000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+</style>
+</head>
+<body class="antialiased bg-gray-900 text-white">
+
+<!-- Language Selection Modal Overlay -->
+<div id="language-modal" class="modal-overlay hidden opacity-0 transition-opacity duration-300">
+    <!-- Modal Content Card -->
+    <div class="bg-gray-800 p-8 sm:p-10 rounded-xl shadow-2xl max-w-md w-11/12 transform transition-all duration-300 scale-100 border-t-8 border-justice text-center">
+        <h2 id="modal-title" class="text-3xl font-bold text-white mb-4">Select Your Language</h2>
+        <p id="modal-prompt" class="text-gray-400 mb-8">Please choose your preferred language to continue to the website.</p>
+
+        <div class="space-y-4">
+            <button onclick="setLanguage('en')" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-3 px-6 rounded-lg transition duration-150 ease-in-out shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-500 focus:ring-opacity-50">
+                🇺🇸 English (LTR)
+            </button>
+            <button onclick="setLanguage('ar')" class="w-full bg-justice hover:bg-yellow-600 text-header-bg font-semibold py-3 px-6 rounded-lg transition duration-150 ease-in-out shadow-md hover:shadow-lg focus:outline-none focus:ring-4 focus:ring-justice focus:ring-opacity-50">
+                🇦🇪 العربية (RTL)
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Navbar -->
+<header id="navbar" class="header-bg shadow-lg fixed top-0 w-full z-50 transition-opacity duration-500 opacity-25">
+    <div class="max-w-7xl mx-auto px-4 py-4 flex justify-between items-center">
+        <!-- Branding -->
+        <div class="flex items-center space-x-2 rtl:space-x-reverse">
+            <span class="text-3xl text-justice">⚖️</span>
+            <a href="#" id="nav-brand" class="text-white text-xl font-bold tracking-wider">شركة عوض الله للمحاماة</a>
+        </div>
+        
+        <!-- Navigation Links and Login Button -->
+        <div class="flex items-center space-x-6 rtl:space-x-reverse">
+            <nav class="hidden md:flex space-x-6 rtl:space-x-reverse" id="nav-links">
+                <!-- Links are dynamically updated -->
+            </nav>
+            <!-- New Login Button -->
+            <a href="#" id="nav-login-btn" class="hidden md:block px-4 py-2 bg-gray-600 text-white text-sm font-medium rounded-lg hover:bg-gray-700 transition">
+                <!-- Text updated by JS -->
+            </a>
+        </div>
+    </div>
+</header>
+<div class="h-16"></div>
+
+<!-- Main Content Wrapper -->
+<div id="main-wrapper" class="w-full">
+    
+    <!-- Hero -->
+    <main id="main-content" class="py-24 lg:py-32 text-center transition-opacity duration-500 opacity-25">
+        <h1 class="text-5xl md:text-6xl font-extrabold mb-4"><span class="text-justice" id="hero-tagline-start">ملتزمون بتقديم</span> <span id="hero-tagline-end">حلول قانونية استثنائية</span></h1>
+        <p class="mt-6 text-lg md:text-xl text-gray-300 max-w-4xl mx-auto" id="hero-text"></p>
+        <div class="mt-10 flex flex-col sm:flex-row-reverse justify-center space-y-4 sm:space-y-0 sm:space-x-4 sm:space-x-reverse" id="hero-buttons-container">
+            <a href="#services" id="hero-btn-services" class="inline-block px-8 py-3 bg-justice text-header-bg font-semibold text-lg rounded-xl shadow-lg hover:bg-yellow-600 transition transform hover:scale-105">استكشف خبراتنا</a>
+            <a href="#employees" id="hero-btn-employees" class="inline-block px-8 py-3 bg-gray-600 text-white font-semibold text-lg rounded-xl shadow-lg hover:bg-gray-700 transition transform hover:scale-105">شاهد موظفينا</a>
+        </div>
+    </main>
+
+    <!-- Services -->
+    <section id="services" class="bg-gray-900 py-20">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+            <!-- Service 1: Litigation and Dispute Resolution -->
+            <div class="service-card p-8 bg-gray-800 rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-t-4 border-justice">
+                <div class="text-5xl text-justice mb-4">🏛️</div>
+                <h3 id="service-1-title" class="text-2xl font-semibold text-white mb-3">التقاضي وحل النزاعات</h3>
+                <p id="service-1-text" class="text-gray-400"></p>
+            </div>
+            <!-- Service 2: Restructuring and Bankruptcy -->
+            <div class="service-card p-8 bg-gray-800 rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-t-4 border-justice">
+                <div class="text-5xl text-justice mb-4">🔄</div>
+                <h3 id="service-2-title" class="text-2xl font-semibold text-white mb-3">إعادة الهيكلة والإفلاس</h3>
+                <p id="service-2-text" class="text-gray-400"></p>
+            </div>
+            <!-- Service 3: Labor and Employment Law -->
+            <div class="service-card p-8 bg-gray-800 rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-t-4 border-justice">
+                <div class="text-5xl text-justice mb-4">🤝</div>
+                <h3 id="service-3-title" class="text-2xl font-semibold text-white mb-3">قانون العمل والعمال</h3>
+                <p id="service-3-text" class="text-gray-400"></p>
+            </div>
+            <!-- Service 4: Corporate and Commercial Law (NEW) -->
+            <div class="service-card p-8 bg-gray-800 rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-t-4 border-justice">
+                <div class="text-5xl text-justice mb-4">💼</div>
+                <h3 id="service-4-title" class="text-2xl font-semibold text-white mb-3">القانون التجاري والشركات</h3>
+                <p id="service-4-text" class="text-gray-400"></p>
+            </div>
+            <!-- Service 5: Real Estate and Construction Law (NEW) -->
+            <div class="service-card p-8 bg-gray-800 rounded-2xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-t-4 border-justice">
+                <div class="text-5xl text-justice mb-4">🏗️</div>
+                <h3 id="service-5-title" class="text-2xl font-semibold text-white mb-3">قانون العقارات والإنشاءات</h3>
+                <p id="service-5-text" class="text-gray-400"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Team -->
+    <section id="team" class="py-20 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-2 gap-12 items-center">
+            <div class="order-1 text-right" id="team-info">
+                <span id="team-span" class="text-justice text-lg font-semibold uppercase tracking-wider">قيادتنا</span>
+                <h2 id="team-title" class="text-4xl font-bold text-white mt-2 mb-6">[اسم الشريك]: الشريك المدير</h2>
+                <p id="team-text-1" class="text-gray-300 text-lg leading-relaxed mb-6"></p>
+                <p id="team-text-2" class="text-gray-300 text-lg leading-relaxed"></p>
+            </div>
+            <div class="order-2 flex justify-center">
+                <div class="w-full max-w-sm p-6 bg-gray-900 rounded-2xl shadow-2xl text-center">
+                    <div class="w-48 h-48 mx-auto rounded-full bg-gray-700 border-4 border-justice mb-6 flex items-center justify-center">
+                        <span id="partner-img-placeholder" class="text-gray-400 font-bold text-sm">صورة الشريك</span>
+                    </div>
+                    <h3 id="partner-name-card" class="text-2xl font-bold text-white mb-1"></h3>
+                    <p id="partner-role" class="text-justice font-medium"></p>
+                    <p id="partner-tagline" class="mt-4 text-gray-400"></p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Employees -->
+    <section id="employees" class="py-20 bg-gray-900">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 text-center">
+            <!-- Employee 1 -->
+            <div class="p-6 bg-gray-800 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-b-4 border-justice">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-700 flex items-center justify-center text-2xl text-justice">👤</div>
+                <h3 id="employee-1-name" class="text-xl font-semibold text-white mb-1"></h3>
+                <p id="employee-1-role" class="text-justice font-medium mb-3"></p>
+                <p id="employee-1-specialty" class="text-gray-400 text-sm"></p>
+            </div>
+            <!-- Employee 2 -->
+            <div class="p-6 bg-gray-800 rounded-xl shadow-xl hover:shadow-2xl transition transform hover:-translate-y-1 border-b-4 border-justice">
+                <div class="w-24 h-24 mx-auto mb-4 rounded-full bg-gray-700 flex items-center justify-center text-2xl text-justice">👩‍⚖️</div>
+                <h3 id="employee-2-name" class="text-xl font-semibold text-white mb-1"></h3>
+                <p id="employee-2-role" class="text-justice font-medium mb-3"></p>
+                <p id="employee-2-specialty" class="text-gray-400 text-sm"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="py-20 bg-gray-800">
+        <div class="max-w-7xl mx-auto px-4 grid lg:grid-cols-3 gap-8">
+            <!-- Testimonial 1 -->
+            <div class="p-8 bg-gray-800 rounded-2xl shadow-lg">
+                <p id="testimonial-1-quote" class="text-gray-300 text-lg italic testimonial-quote"></p>
+                <p id="testimonial-1-source" class="mt-4 font-semibold text-white"></p>
+            </div>
+            <!-- Testimonial 2 -->
+            <div class="p-8 bg-justice rounded-2xl shadow-xl">
+                <p id="testimonial-2-quote" class="text-white text-lg italic testimonial-quote"></p>
+                <p id="testimonial-2-source" class="mt-4 font-semibold text-white"></p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Form -->
+    <section id="contact-form" class="py-20 bg-gray-800">
+        <div class="max-w-4xl mx-auto px-4">
+            <h2 id="contact-title" class="text-4xl font-bold text-center text-white mb-10"></h2>
+            <p id="contact-prompt" class="text-center text-gray-400 mb-12 max-w-2xl mx-auto"></p>
+            <div class="bg-gray-900 p-8 md:p-12 rounded-2xl shadow-2xl border-t-8 border-justice">
+                <form id="contactForm" class="space-y-6">
+                    <input type="text" id="input-name" class="dark-input w-full px-4 py-3 rounded-lg" required>
+                    <input type="email" id="input-email" class="dark-input w-full px-4 py-3 rounded-lg" required>
+                    <input type="text" id="input-subject" class="dark-input w-full px-4 py-3 rounded-lg" required>
+                    <textarea id="input-message" rows="5" class="dark-input w-full px-4 py-3 rounded-lg" required></textarea>
+                    <button type="submit" id="contact-submit-btn" class="w-full px-6 py-3 bg-justice text-header-bg rounded-lg font-medium hover:bg-yellow-600 transition"></button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="header-bg py-12 md:py-16 px-4">
+        <div class="max-w-7xl mx-auto grid md:grid-cols-4 gap-8 border-b border-gray-700 pb-8 mb-8">
+            <!-- Footer Branding -->
+            <div id="footer-branding">
+                <div class="flex items-center space-x-2 rtl:space-x-reverse mb-4">
+                    <span class="text-2xl text-justice">⚖️</span>
+                    <h4 id="footer-brand-name" class="text-xl font-bold"></h4>
+                </div>
+                <p id="footer-tagline" class="text-gray-400 text-sm"></p>
+            </div>
+            <!-- Contact Info -->
+            <div>
+                <h4 id="footer-contact-title" class="text-lg font-semibold mb-3 text-justice"></h4>
+                <p id="footer-email" class="text-gray-400 mb-2"></p>
+                <p id="footer-phone" class="text-gray-400"></p>
+            </div>
+            <!-- Location Info -->
+            <div>
+                <h4 id="footer-location-title" class="text-lg font-semibold mb-3 text-justice"></h4>
+                <p id="footer-location" class="text-gray-400"></p>
+                <p id="footer-hours" class="text-gray-400 mt-2"></p>
+            </div>
+        </div>
+        <div class="text-center text-gray-500 text-sm">
+            <span id="footer-copyright">&copy; 2024 شركة عوض الله للمحاماة. جميع الحقوق محفوظة.</span>
+        </div>
+    </footer>
+</div>
+
+<script>
+    const MODAL = document.getElementById('language-modal');
+    const NAVBAR = document.getElementById('navbar');
+    const MAIN_CONTENT = document.getElementById('main-content');
+    const ALL_SECTIONS = document.querySelectorAll('main, section, footer, header');
+
+    // Object containing all translated strings and properties
+    const content = {
+        en: {
+            langName: 'English',
+            dir: 'ltr',
+            // Page and Navbar
+            pageTitle: 'Awadallah Law Firm - Our Team',
+            navBrand: 'Awadallah Law Firm',
+            navLinks: [
+                { id: 'services', text: 'Our Expertise' },
+                { id: 'team', text: 'Leadership' },
+                { id: 'employees', text: 'The Team' },
+                { id: 'testimonials', text: 'Client Testimonials' },
+                { id: 'contact-form', text: 'Contact Us' },
+            ],
+            navLoginBtn: 'Employee Login', // New text for navbar button
+            // Hero
+            heroTaglineStart: 'Committed to Delivering',
+            heroTaglineEnd: 'Exceptional Legal Solutions',
+            heroText: 'Awadallah Law Firm is a trusted name in Palestinian legal services, renowned for our commitment to diligence, excellence, and integrity. Our team offers a cohesive and diverse approach, driven by comprehensive knowledge and insightful understanding of complex legal matters to achieve the best results for our clients.',
+            heroBtnServices: 'Explore Our Expertise',
+            heroBtnEmployees: 'See Our Employees', 
+            // Services (5 Expertises)
+            service1Title: 'Litigation and Dispute Resolution',
+            service1Text: 'Expert representation in complex civil and commercial cases before all Palestinian courts and arbitration bodies.',
+            service2Title: 'Restructuring and Bankruptcy',
+            service2Text: 'Strategic legal counsel for corporate reorganization, debt restructuring, and managing bankruptcy proceedings.',
+            service3Title: 'Labor and Employment Law',
+            service3Text: 'Comprehensive support for labor disputes, contract drafting, and compliance with local employment regulations.',
+            service4Title: 'Corporate and Commercial Law',
+            service4Text: 'Advising on company formation, M&A, governance, and commercial contracts for local and international businesses.',
+            service5Title: 'Real Estate and Construction Law',
+            service5Text: 'Handling transactions, zoning issues, permitting, and disputes related to commercial and residential development.',
+            // Team
+            teamSpan: 'Our Leadership',
+            teamTitle: '[Partner Name]: Managing Partner',
+            teamText1: 'As Managing Partner, [Partner Name] leads the firm with extensive knowledge in real estate, corporate disputes, and banking litigation. He is known for his strategic legal acumen and steadfast commitment to client success.',
+            teamText2: 'Clients consistently refer to him as an "excellent lawyer" who combines technical competence with a clear, honest, and supportive approach to every case.',
+            partnerImgPlaceholder: 'Partner Photo',
+            partnerName: '[Partner Name]',
+            partnerRole: 'Managing Partner',
+            partnerTagline: 'Committed to Justice in Palestine',
+            // Employees
+            employee1Name: 'Ahmad Al-Fares',
+            employee1Role: 'Senior Lawyer / Litigation',
+            employee1Specialty: 'Specializes in major civil and commercial disputes.',
+            employee2Name: 'Lina Hashem',
+            employee2Role: 'Lawyer / Labor Law',
+            employee2Specialty: 'Advises companies on compliance and employment contracts.',
+            // Testimonials
+            testimonial1Quote: '"They are attentive to their clients, and their knowledge and expertise are immense. They provide deep knowledge to help us with various complex matters."',
+            testimonial1Source: '- General Business Law Client (Global)',
+            testimonial2Quote: '"The leadership has strong experience in real estate, corporate, banking, and finance disputes. Clients love dealing with them and consider them excellent lawyers."',
+            testimonial2Source: '- Industry Commentary',
+            // Contact
+            contactTitle: 'Book a Consultation',
+            contactPrompt: 'Please fill out the form below to connect with our team. We will respond to your inquiry within one business day.',
+            inputName: 'Full Name',
+            inputEmail: 'Email Address',
+            inputSubject: 'Subject',
+            inputMessage: 'How can we help you?',
+            contactSubmitBtn: 'Send Message',
+            // Footer
+            footerBrandName: 'Awadallah Law Firm',
+            footerTagline: 'Legal Services and Solutions in Palestine',
+            footerContactTitle: 'Contact Us',
+            footerEmail: 'Email:',
+            footerPhone: 'Phone:',
+            footerLocationTitle: 'Location and Hours',
+            footerLocation: 'Ramallah, Palestine',
+            footerHours: 'Open Daily: 09:00 - 17:00',
+            footerCopyright: '&copy; 2024 Awadallah Law Firm. All Rights Reserved.',
+        },
+        ar: {
+            langName: 'العربية',
+            dir: 'rtl',
+            // Page and Navbar
+            pageTitle: 'شركة عوض الله للمحاماة - فريق العمل',
+            navBrand: 'شركة عوض الله للمحاماة',
+            navLinks: [
+                { id: 'services', text: 'خبراتنا' },
+                { id: 'team', text: 'القيادة' },
+                { id: 'employees', text: 'الفريق' },
+                { id: 'testimonials', text: 'شهادات العملاء' },
+                { id: 'contact-form', text: 'اتصل بنا' },
+            ],
+            navLoginBtn: 'تسجيل دخول الموظفين', // New text for navbar button
+            // Hero
+            heroTaglineStart: 'ملتزمون بتقديم',
+            heroTaglineEnd: 'حلول قانونية استثنائية',
+            heroText: 'شركة عوض الله للمحاماة اسم موثوق به في الخدمات القانونية الفلسطينية، مشهورة بالتزامنا بالعمل الجاد والتميز والنزاهة. يقدم فريقنا نهجًا متماسكًا ومتنوع الخبرات، مدفوعًا بالمعرفة الشاملة والفهم الثاقب للمسائل القانونية المعقدة لتحقيق أفضل النتائج لعملائنا.',
+            heroBtnServices: 'استكشف خبراتنا',
+            heroBtnEmployees: 'شاهد موظفينا', 
+            // Services (5 Expertises)
+            service1Title: 'التقاضي وحل النزاعات',
+            service1Text: 'تمثيل خبير في القضايا المدنية والتجارية المعقدة أمام جميع المحاكم وهيئات التحكيم الفلسطينية.',
+            service2Title: 'إعادة الهيكلة والإفلاس',
+            service2Text: 'مشورة قانونية استراتيجية لإعادة تنظيم الشركات، إعادة هيكلة الديون، وإدارة إجراءات الإفلاس.',
+            service3Title: 'قانون العمل والعمال',
+            service3Text: 'دعم شامل لنزاعات العمل وصياغة العقود والامتثال للأنظمة المحلية للتوظيف.',
+            service4Title: 'القانون التجاري والشركات',
+            service4Text: 'تقديم المشورة بشأن تأسيس الشركات وعمليات الاندماج والاستحواذ وحوكمة الشركات والعقود التجارية للشركات المحلية والدولية.',
+            service5Title: 'قانون العقارات والإنشاءات',
+            service5Text: 'التعامل مع المعاملات، وقضايا تقسيم المناطق، والتصاريح، والمنازعات المتعلقة بالتطوير التجاري والسكني.',
+            // Team
+            teamSpan: 'قيادتنا',
+            teamTitle: '[اسم الشريك]: الشريك المدير',
+            teamText1: 'بصفته الشريك المدير، يقود [اسم الشريك] الشركة بمعرفة واسعة في العقارات والمنازعات الشركاتية والتقاضي المصرفي. وهو معروف بصيرته القانونية الاستراتيجية والتزامه الراسخ بنجاح العميل.',
+            teamText2: 'يعتبره العملاء باستمرار "محاميًا ممتازًا" يجمع بين الكفاءة التقنية والنهج الواضح والصادق والداعم لكل قضية.',
+            partnerImgPlaceholder: 'صورة الشريك',
+            partnerName: '[اسم الشريك]',
+            partnerRole: 'الشريك المدير',
+            partnerTagline: 'ملتزمون بالعدالة في فلسطين',
+            // Employees
+            employee1Name: 'أحمد الفارس',
+            employee1Role: 'محامٍ أول/التقاضي',
+            employee1Specialty: 'متخصص في النزاعات المدنية والتجارية الكبرى.',
+            employee2Name: 'لينا هاشم',
+            employee2Role: 'محامية/قانون العمل',
+            employee2Specialty: 'تقدم المشورة للشركات بشأن الامتثال وعقود التوظيف.',
+            // Testimonials
+            testimonial1Quote: '«إنهم منتبهون لعملائهم ومعرفتهم وخبرتهم هائلة. يوفرون معرفة عميقة لمساعدتنا في مختلف المسائل المعقدة.»',
+            testimonial1Source: '- عميل قانون أعمال عام (عالمي)',
+            testimonial2Quote: '«تتمتع القيادة بخبرة قوية في العقارات والمنازعات الشركاتية والمصرفية والتمويل. يحب العملاء التعامل معهم ويعتبرونهم محامين ممتازين.»',
+            testimonial2Source: '- تعليق صناعي',
+            // Contact
+            contactTitle: 'احجز استشارة',
+            contactPrompt: 'يرجى ملء النموذج أدناه للتواصل مع فريقنا. سنرد على استفسارك خلال يوم عمل واحد.',
+            inputName: 'الاسم الكامل',
+            inputEmail: 'البريد الإلكتروني',
+            inputSubject: 'الموضوع',
+            inputMessage: 'كيف يمكننا مساعدتك؟',
+            contactSubmitBtn: 'إرسال الرسالة',
+            // Footer
+            footerBrandName: 'شركة عوض الله للمحاماة',
+            footerTagline: 'خدمات وحلول قانونية في فلسطين',
+            footerContactTitle: 'تواصل معنا',
+            footerEmail: 'البريد الإلكتروني:',
+            footerPhone: 'الهاتف:',
+            footerLocationTitle: 'الموقع وساعات العمل',
+            footerLocation: 'رام الله، فلسطين',
+            footerHours: 'مفتوح يومياً: 09:00 - 17:00',
+            footerCopyright: '&copy; 2024 شركة عوض الله للمحاماة. جميع الحقوق محفوظة.',
+        }
+    };
+
+    // Function to check if a language has already been selected and show/hide the modal accordingly
+    function checkLanguagePreference() {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const storageKey = `language_preference_${appId}`;
+        let preferredLang = localStorage.getItem(storageKey);
+
+        if (!preferredLang) {
+            // Keep the modal visible and fade the main content
+            MODAL.classList.remove('hidden');
+            MODAL.classList.remove('opacity-0');
+            ALL_SECTIONS.forEach(el => el.classList.add('opacity-25'));
+            preferredLang = 'ar'; // Default to Arabic for initial load if no choice is made
+        } else {
+            // If a language is found, hide the modal immediately
+            MODAL.classList.add('hidden');
+            ALL_SECTIONS.forEach(el => el.classList.remove('opacity-25'));
+        }
+        
+        // Load the content using the preferred language
+        updateContent(preferredLang);
+    }
+
+    // Function to update all HTML elements with the correct translation
+    function updateContent(langCode) {
+        const langContent = content[langCode] || content.ar;
+        const dir = langContent.dir;
+
+        // 1. Set the global direction for the body
+        document.body.setAttribute('dir', dir);
+        document.documentElement.setAttribute('lang', langCode);
+
+        // 2. Set the main content titles and texts
+        document.getElementById('page-title').textContent = langContent.pageTitle;
+        document.getElementById('nav-brand').textContent = langContent.navBrand;
+        
+        // Hero
+        document.getElementById('hero-tagline-start').textContent = langContent.heroTaglineStart;
+        document.getElementById('hero-tagline-end').textContent = langContent.heroTaglineEnd;
+        document.getElementById('hero-text').textContent = langContent.heroText;
+        document.getElementById('hero-btn-services').textContent = langContent.heroBtnServices;
+        document.getElementById('hero-btn-employees').textContent = langContent.heroBtnEmployees; 
+        
+        // Services
+        document.getElementById('service-1-title').textContent = langContent.service1Title;
+        document.getElementById('service-1-text').textContent = langContent.service1Text;
+        document.getElementById('service-2-title').textContent = langContent.service2Title;
+        document.getElementById('service-2-text').textContent = langContent.service2Text;
+        document.getElementById('service-3-title').textContent = langContent.service3Title;
+        document.getElementById('service-3-text').textContent = langContent.service3Text;
+        document.getElementById('service-4-title').textContent = langContent.service4Title;
+        document.getElementById('service-4-text').textContent = langContent.service4Text;
+        document.getElementById('service-5-title').textContent = langContent.service5Title;
+        document.getElementById('service-5-text').textContent = langContent.service5Text;
+
+
+        // Team
+        document.getElementById('team-span').textContent = langContent.teamSpan;
+        document.getElementById('team-title').textContent = langContent.teamTitle;
+        document.getElementById('team-text-1').textContent = langContent.teamText1;
+        document.getElementById('team-text-2').textContent = langContent.teamText2;
+        document.getElementById('partner-img-placeholder').textContent = langContent.partnerImgPlaceholder;
+        document.getElementById('partner-name-card').textContent = langContent.partnerName;
+        document.getElementById('partner-role').textContent = langContent.partnerRole;
+        document.getElementById('partner-tagline').textContent = langContent.partnerTagline;
+
+        // Employees
+        document.getElementById('employee-1-name').textContent = langContent.employee1Name;
+        document.getElementById('employee-1-role').textContent = langContent.employee1Role;
+        document.getElementById('employee-1-specialty').textContent = langContent.employee1Specialty;
+        document.getElementById('employee-2-name').textContent = langContent.employee2Name;
+        document.getElementById('employee-2-role').textContent = langContent.employee2Role;
+        document.getElementById('employee-2-specialty').textContent = langContent.employee2Specialty;
+
+        // Testimonials
+        document.getElementById('testimonial-1-quote').textContent = langContent.testimonial1Quote;
+        document.getElementById('testimonial-1-source').textContent = langContent.testimonial1Source;
+        document.getElementById('testimonial-2-quote').textContent = langContent.testimonial2Quote;
+        document.getElementById('testimonial-2-source').textContent = langContent.testimonial2Source;
+
+        // Contact
+        document.getElementById('contact-title').textContent = langContent.contactTitle;
+        document.getElementById('contact-prompt').textContent = langContent.contactPrompt;
+        document.getElementById('input-name').placeholder = langContent.inputName;
+        document.getElementById('input-email').placeholder = langContent.inputEmail;
+        document.getElementById('input-subject').placeholder = langContent.inputSubject;
+        document.getElementById('input-message').placeholder = langContent.inputMessage;
+        document.getElementById('contact-submit-btn').textContent = langContent.contactSubmitBtn;
+
+        // Footer
+        document.getElementById('footer-brand-name').textContent = langContent.footerBrandName;
+        document.getElementById('footer-tagline').textContent = langContent.footerTagline;
+        document.getElementById('footer-contact-title').textContent = langContent.footerContactTitle;
+        
+        // Note: For elements with hardcoded links/data like phone/email, we only update the label
+        document.getElementById('footer-email').innerHTML = `${langContent.footerEmail} <a href="mailto:info@awadallahlaw.ps" class="hover:underline">info@awadallahlaw.ps</a>`;
+        document.getElementById('footer-phone').innerHTML = `${langContent.footerPhone} <a href="tel:+972599244160" class="hover:underline">+972599244160</a>`;
+        
+        document.getElementById('footer-location-title').textContent = langContent.footerLocationTitle;
+        document.getElementById('footer-location').textContent = langContent.footerLocation;
+        document.getElementById('footer-hours').textContent = langContent.footerHours;
+        document.getElementById('footer-copyright').innerHTML = langContent.footerCopyright;
+
+
+        // 3. Rebuild Navbar Links
+        const navContainer = document.getElementById('nav-links');
+        navContainer.innerHTML = ''; // Clear existing links
+
+        langContent.navLinks.forEach(link => {
+            const a = document.createElement('a');
+            a.href = `#${link.id}`;
+            a.className = 'text-gray-300 hover:text-justice transition';
+            a.textContent = link.text;
+            navContainer.appendChild(a);
+        });
+        
+        // 4. Update Navbar Login Button
+        document.getElementById('nav-login-btn').textContent = langContent.navLoginBtn;
+
+
+        // 5. Adjust RTL/LTR specific classes (tailwind)
+        
+        // Remove old alignment classes
+        const removeClasses = (el, classes) => classes.forEach(c => el.classList.remove(c));
+        const addClasses = (el, classes) => classes.forEach(c => el.classList.add(c));
+
+        document.querySelectorAll('#footer-branding, #team-info, #footer-contact-title, #footer-email, #footer-phone, #footer-location-title, #footer-location, #footer-hours, .service-card').forEach(el => {
+            removeClasses(el, ['text-right', 'text-left']);
+            if (dir === 'rtl') {
+                addClasses(el, ['text-right']);
+            } else {
+                addClasses(el, ['text-left']);
+            }
+        });
+        
+        // Adjust flex order for LTR/RTL on Hero buttons
+        const heroButtonsContainer = document.getElementById('hero-buttons-container');
+        removeClasses(heroButtonsContainer, ['sm:flex-row-reverse', 'sm:flex-row']);
+        if (dir === 'rtl') {
+            addClasses(heroButtonsContainer, ['sm:flex-row-reverse']);
+        } else {
+            addClasses(heroButtonsContainer, ['sm:flex-row']);
+        }
+    }
+
+
+    // Function to handle language selection and hide modal
+    function setLanguage(langCode) {
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const storageKey = `language_preference_${appId}`;
+
+        // 1. Save the preference
+        localStorage.setItem(storageKey, langCode);
+
+        // 2. Update content
+        updateContent(langCode);
+
+        // 3. Hide the modal with a smooth transition
+        MODAL.classList.add('opacity-0');
+
+        // 4. Remove the modal and reveal main content after transition finishes
+        setTimeout(() => {
+            MODAL.classList.add('hidden');
+            ALL_SECTIONS.forEach(el => el.classList.remove('opacity-25'));
+        }, 300); // Matches the duration-300 transition
+    }
+
+    // Run the check when the page loads
+    window.onload = checkLanguagePreference;
+
+</script>
+</body>
+</html>
